@@ -9,7 +9,7 @@ namespace DalFacade.Do
     public record Sale
     {
         public int SaleId { get; set; }
-        public Product ProductId { get; set; }
+        public int ProductId { get; set; }
         public int CountMinSale { get; set; }
         public int CountAllPrice { get; set; }
         public bool Every { get; set; }
