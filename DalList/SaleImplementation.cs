@@ -8,7 +8,7 @@ internal class SaleImplementation : ISale
     public int Create(Sale item)
     {
         int id = DataSource.Config.NextSaleId;
-
+        
         Sale sale = item with { SaleId = id };
 
         DataSource.Sales.Add(sale);
@@ -18,30 +18,16 @@ internal class SaleImplementation : ISale
 
     public Sale? Read(int id)
     {
-        foreach (Sale? sale in DataSource.Sales)
-        {
-            if (sale != null && sale.SaleId == id)
-            {
-                return sale;
-            }
-        }
-
-        return null;
+        return DataSource.Sales.FirstOrDefault(s=>s!=null&&s.SaleId==id); 
     }
-
-    public List<Sale> ReadAll()
+    public Sale? Read(Func<Sale, bool> filter)
     {
-        List<Sale> sales = new List<Sale>();
-
-        foreach (Sale? sale in DataSource.Sales)
-        {
-            if (sale != null)
-            {
-                sales.Add(sale);
-            }
-        }
-
-        return sales;
+        return DataSource.Sales.FirstOrDefault(s => s != null && filter(s));
+    }
+    public List<Sale?> ReadAll(Func<Sale,bool>? filter=null)
+    {
+        
+        return DataSource.Sales.Where(s => s != null && (filter == null || filter(s))).ToList();
     }
 
     public void Update(Sale item)
@@ -50,7 +36,7 @@ internal class SaleImplementation : ISale
 
         if (sale == null)
         {
-            throw new Exception("There is no sale with this ID.");
+            throw new DalDoesNotExistException($"Sale with ID {item.SaleId} does not exist.");
         }
 
         DataSource.Sales.Remove(sale);
@@ -63,7 +49,7 @@ internal class SaleImplementation : ISale
 
         if (sale == null)
         {
-            throw new Exception("There is no sale with this ID.");
+            throw new DalDoesNotExistException($"Sale with ID {id} does not exist.");
         }
 
         DataSource.Sales.Remove(sale);

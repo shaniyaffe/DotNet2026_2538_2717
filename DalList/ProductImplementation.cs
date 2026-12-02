@@ -2,13 +2,11 @@
 using DalFacade.Do;
 
 namespace Dal;
-
 internal class ProductImplementation : IProduct
 {
     public int Create(Product item)
     {
         int id = DataSource.Config.NextProductId;
-
         Product product = item with { ProductId = id };
 
         DataSource.Products.Add(product);
@@ -18,39 +16,26 @@ internal class ProductImplementation : IProduct
 
     public Product? Read(int id)
     {
-        foreach (Product? product in DataSource.Products)
-        {
-            if (product != null && product.ProductId == id)
-            {
-                return product;
-            }
-        }
-
-        return null;
+       return DataSource.Products.FirstOrDefault(p => p != null && p.ProductId == id);
     }
-
-    public List<Product> ReadAll()
+    public Product? Read(Func<Product, bool> filter)
     {
-        List<Product> products = new List<Product>();
-
-        foreach (Product? product in DataSource.Products)
-        {
-            if (product != null)
-            {
-                products.Add(product);
-            }
-        }
-
-        return products;
+        return DataSource.Products
+            .FirstOrDefault(p => p != null && filter(p));
     }
+    public List<Product?> ReadAll(Func<Product,bool>? filter=null)
+    {
 
+       return DataSource.Products.Where(p=>p!=null&&(filter==null||filter(p))).ToList();
+    }
+    
     public void Update(Product item)
     {
         Product? product = Read(item.ProductId);
 
         if (product == null)
         {
-            throw new Exception("There is no product with this ID.");
+            throw new DalDoesNotExistException($"product with ID ={item.ProductId} does not exist.");
         }
 
         DataSource.Products.Remove(product);
@@ -63,9 +48,9 @@ internal class ProductImplementation : IProduct
 
         if (product == null)
         {
-            throw new Exception("There is no product with this ID.");
+            throw new DalDoesNotExistException($"product with id={id} doesnt exist");
         }
 
-        DataSource.Products.Remove(product);
+            DataSource.Products.Remove(product);
     }
 }

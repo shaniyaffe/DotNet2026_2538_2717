@@ -8,14 +8,12 @@ internal class CustomerImplementation : ICustomer
 {
     public int Create(Customer item)
     {
-        foreach (Customer? customer in DataSource.Customers)
-        {
-            if (customer != null &&
-                customer.CustomerId == item.CustomerId)
+        
+            if (DataSource.Customers.Any(c=>c!=null&&c.CustomerId==item.CustomerId))
             {
-                throw new Exception("Customer with this name already exists");
+                throw new DalAlreadyExistsException($"Customer with ID {item.CustomerId} already exists.");
             }
-        }
+        
 
         DataSource.Customers.Add(item);
         return item.CustomerId;
@@ -23,30 +21,16 @@ internal class CustomerImplementation : ICustomer
 
     public Customer? Read(int id)
     {
-        foreach (Customer? customer in DataSource.Customers)
-        {
-            if (customer != null && customer.CustomerId == id)
-            {
-                return customer;
-            }
-        }
 
-        return null;
+        return DataSource.Customers.FirstOrDefault(c => c != null && c.CustomerId == id);
     }
-
-    public List<Customer> ReadAll()
+    public Customer? Read(Func<Customer, bool> filter)
     {
-        List<Customer> customers = new List<Customer>();
-
-        foreach (Customer? customer in DataSource.Customers)
-        {
-            if (customer != null)
-            {
-                customers.Add(customer);
-            }
-        }
-
-        return customers;
+        return DataSource.Customers.FirstOrDefault(c => c != null && filter(c));
+    }
+    public List<Customer?> ReadAll(Func<Customer,bool>? filter=null)
+    {
+       return DataSource.Customers.Where(c=>c!=null&&(filter==null||filter(c))).ToList();
     }
 
     public void Update(Customer item)
@@ -55,7 +39,7 @@ internal class CustomerImplementation : ICustomer
 
         if (customer == null)
         {
-            throw new Exception("Not exists Customer with this name");
+            throw new DalDoesNotExistException($"Customer with ID {item.CustomerId} does not exist.");
         }
 
         DataSource.Customers.Remove(customer);
@@ -68,7 +52,7 @@ internal class CustomerImplementation : ICustomer
 
         if (customer == null)
         {
-            throw new Exception("Not exists Customer with this name");
+            throw new DalDoesNotExistException($"Customer with ID {id} does not exist.");
         }
 
         DataSource.Customers.Remove(customer);

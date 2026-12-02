@@ -114,8 +114,8 @@ internal class Program
         int.TryParse(Console.ReadLine(), out int id);
         Console.WriteLine(crud.Read(id));
     }
-    private static void ReadAll<T>(ICrud<T> crud) {
-        foreach (T item in crud.ReadAll())
+    private static void ReadAll<T>(ICrud<T> crud,Func<T,bool>?filter=null) {
+        foreach (T? item in crud.ReadAll(filter))
             Console.WriteLine(item);
     }
     private static void Delete<T>(ICrud<T> crud) {
@@ -231,15 +231,24 @@ internal class Program
             }
         }
     }
-
+   
     private static void Main(string[] args)
     {
         try
         {
             Initialization.Initialize(s_dal);
             Console.WriteLine("Data initialization completed.");
-            int choice;
-            while ((choice = PrintMainMenu()) != 0)
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+            return;
+        }
+
+        int choice;
+        while ((choice = PrintMainMenu()) != 0)
+        {
+            try
             {
                 switch (choice)
                 {
@@ -257,10 +266,16 @@ internal class Program
                         break;
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine(ex);
+            catch (DalDoesNotExistException ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+            catch (DalAlreadyExistsException ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
         }
     }
 }
+       
+    
